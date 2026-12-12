@@ -1,0 +1,14 @@
+<%- include('partials/header', { title: 'Sign in' }) %>
+<main><div class="wrap">
+  <form class="login" method="post" action="/login">
+    <h2>Sign in</h2>
+    <label for="lid">University ID or username</label>
+    <input id="lid" name="username" value="<%= locals.username || '' %>" autocomplete="username" required>
+    <label for="lpw">Password</label>
+    <input id="lpw" name="password" type="password" autocomplete="current-password" required>
+    <p class="err"><%= locals.error || '' %></p>
+    <button class="btn" type="submit" style="width:100%">Sign in</button>
+    <div class="hint">Demo accounts (created by the seed):<br>Student: 20230101 / student123<br>Student: 20230102 / student456<br>Staff: admin / admin12345</div>
+  </form>
+</div></main>
+<%- include('partials/footer') %>

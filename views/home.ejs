@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+<div class="hero"><div class="wrap">
+  <h1>A complete system for managing university student affairs</h1>
+  <p>Sign in to follow your grades, schedule, fees and requests. Each student sees only their own data.</p>
+  <a class="btn" href="/login">Sign in</a><a class="btn alt" href="/requirements">Requirements</a>
+</div></div>
+<main><div class="wrap">
+  <h2>System modules</h2>
+  <p class="sub">Covers the student journey from enrollment to graduation.</p>
+  <div class="grid">
+    <% modules.forEach(function (m) { %>
+      <div class="card"><h3><%= m[0] %></h3><ul><% m[1].forEach(function (x) { %><li><%= x %></li><% }) %></ul></div>
+    <% }) %>
+  </div>
+</div></main>
+<%- include('partials/footer') %>

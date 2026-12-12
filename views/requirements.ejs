@@ -1,0 +1,10 @@
+<%- include('partials/header', { title: 'Requirements' }) %>
+<main><div class="wrap">
+  <h2>System requirements</h2>
+  <p class="sub">Ready to use as a requirements document (SRS).</p>
+  <div class="tabs">
+    <% tabs.forEach(function (t, i) { %><a class="tab" href="/requirements?tab=<%= i %>" aria-selected="<%= i === tab %>"><%= t %></a><% }) %>
+  </div>
+  <ul class="req"><% items.forEach(function (r) { %><li><code><%= r[0] %></code><span><%= r[1] %></span></li><% }) %></ul>
+</div></main>
+<%- include('partials/footer') %>
