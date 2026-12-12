@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<main><div class="wrap">
+  <h2>Fees</h2>
+  <p class="sub">Tuition for this semester.</p>
+  <div class="card">
+    <p>Total: <b><%= money(total) %></b> — Paid: <b><%= money(paid) %></b> — Remaining: <b><%= money(remaining) %></b></p>
+    <div class="bar"><i style="width:<%= pct %>%"></i></div>
+    <span class="pill <%= remaining ? 'w' : '' %>"><%= remaining ? 'Balance due' : 'Paid in full' %></span>
+    <% if (remaining > 0) { %>
+    <form class="row" method="post" action="/student/fees/pay" style="margin-top:14px">
+      <div><label for="amt">Amount (EGP)</label><input id="amt" name="amount" type="number" min="1" max="<%= remaining %>" value="<%= remaining %>" required></div>
+      <button class="btn" type="submit">Pay</button>
+    </form>
+    <% } %>
+  </div>
+</div></main>
+<%- include('../partials/footer') %>

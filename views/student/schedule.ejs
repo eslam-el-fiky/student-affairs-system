@@ -1,0 +1,13 @@
+<%- include('../partials/header') %>
+<main><div class="wrap">
+  <h2>My schedule</h2>
+  <p class="sub">Lectures this semester.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Day</th><th>Time</th><th>Course</th><th>Room</th></tr></thead>
+    <tbody>
+    <% if (!lectures.length) { %><tr><td colspan="4">No courses yet. Contact student affairs to enroll.</td></tr><% } %>
+    <% lectures.forEach(function (c) { %><tr><td><%= c.day %></td><td><%= c.time %></td><td><%= c.name %></td><td><%= c.room %></td></tr><% }) %>
+    </tbody>
+  </table></div>
+</div></main>
+<%- include('../partials/footer') %>

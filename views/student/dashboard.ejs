@@ -1,0 +1,13 @@
+<%- include('../partials/header') %>
+<main><div class="wrap">
+  <h2>Welcome, <%= d.name %></h2>
+  <p class="sub"><%= d.faculty %> — Year <%= d.year %> — ID <%= d.studentNo %></p>
+  <div class="grid">
+    <div class="card kpi"><b><%= d.gpa.toFixed(2) %></b><span>GPA (out of 4)</span></div>
+    <div class="card kpi"><b><%= d.passedHours %></b><span>Credit hours passed</span></div>
+    <div class="card kpi"><b><%= money(d.remaining) %></b><span>Fees remaining</span></div>
+    <div class="card kpi"><b><%= d.openRequests %></b><span>Open requests</span></div>
+  </div>
+  <% if (d.gpa > 0 && d.gpa < 2) { %><p class="card" style="margin-top:14px;border-color:var(--red)">Warning: your GPA is below 2.00. Contact your academic advisor.</p><% } %>
+</div></main>
+<%- include('../partials/footer') %>

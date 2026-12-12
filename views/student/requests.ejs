@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<main><div class="wrap">
+  <h2>My requests</h2>
+  <p class="sub">Request a document and track its status.</p>
+  <form class="row" method="post" action="/student/requests">
+    <div><label for="rt">Request type</label><select id="rt" name="type"><% types.forEach(function (t) { %><option><%= t %></option><% }) %></select></div>
+    <button class="btn" type="submit">Submit request</button>
+  </form>
+  <div class="tw"><table>
+    <thead><tr><th>Request</th><th>Status</th></tr></thead>
+    <tbody>
+    <% if (!list.length) { %><tr><td colspan="2">No requests yet. Submit your first one above.</td></tr><% } %>
+    <% list.forEach(function (r) { %><tr><td><%= r.type %></td><td><span class="pill <%= r.status === 'Approved' ? '' : 'w' %>"><%= r.status %></span></td></tr><% }) %>
+    </tbody>
+  </table></div>
+</div></main>
+<%- include('../partials/footer') %>

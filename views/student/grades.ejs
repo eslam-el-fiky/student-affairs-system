@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<main><div class="wrap">
+  <h2>My grades</h2>
+  <p class="sub">GPA: <b><%= gpa.toFixed(2) %></b> out of 4</p>
+  <div class="tw"><table>
+    <thead><tr><th>Course</th><th>Hours</th><th>Score</th><th>Points</th><th>Status</th></tr></thead>
+    <tbody>
+    <% if (!courses.length) { %><tr><td colspan="5">No courses yet. Contact student affairs to enroll.</td></tr><% } %>
+    <% courses.forEach(function (c) { %>
+      <tr>
+        <td><%= c.name %></td><td><%= c.hours %></td>
+        <td><%= c.score === null ? '—' : c.score %></td>
+        <td><%= c.points === null ? '—' : c.points.toFixed(1) %></td>
+        <td><% if (c.score === null) { %><span class="pill w">Not graded</span><% } else if (c.score >= 60) { %><span class="pill">Passed</span><% } else { %><span class="pill x">Failed</span><% } %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div></main>
+<%- include('../partials/footer') %>
