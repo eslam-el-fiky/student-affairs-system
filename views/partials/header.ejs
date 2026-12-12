@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><%= locals.title ? title + ' | ' : '' %>Student Affairs Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%
+  const links = !currentUser
+    ? [['home', '/', 'Home'], ['requirements', '/requirements', 'Requirements'], ['login', '/login', 'Sign in']]
+    : currentUser.role === 'admin'
+      ? [['students', '/admin/students', 'Students'], ['grades', '/admin/grades', 'Grades'], ['requests', '/admin/requests', 'Requests']]
+      : [['dashboard', '/student/dashboard', 'Dashboard'], ['grades', '/student/grades', 'Grades'], ['schedule', '/student/schedule', 'Schedule'], ['fees', '/student/fees', 'Fees'], ['requests', '/student/requests', 'Requests']];
+%>
+<header><div class="wrap">
+<a class="logo" href="/">🎓 Student Affairs Portal</a>
+<nav>
+<% links.forEach(function (l) { %><a href="<%= l[1] %>" class="<%= locals.active === l[0] ? 'on' : '' %>"><%= l[2] %></a><% }) %>
+<% if (currentUser) { %><form method="post" action="/logout"><button type="submit">Sign out (<%= currentUser.name.split(' ')[0] %>)</button></form><% } %>
+</nav>
+</div></header>
+<% if (flash) { %><div class="toast on <%= flash.type === 'error' ? 'error' : '' %>" role="status" id="toast"><%= flash.msg %></div><% } %>
