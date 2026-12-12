@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+<main><div class="wrap">
+  <h2>Grade entry</h2>
+  <% if (!selected) { %>
+    <p class="sub">No students yet. Add one first.</p>
+  <% } else { %>
+  <p class="sub">Pick a student, then edit scores (0–100) or enroll them in a course.</p>
+  <div class="row">
+    <form method="get" action="/admin/grades">
+      <label for="gs">Student</label>
+      <select id="gs" name="student" data-autosubmit>
+        <% students.forEach(function (s) { %><option value="<%= s.id %>" <%= s.id === selected.id ? 'selected' : '' %>><%= s.name %> — <%= s.studentNo %></option><% }) %>
+      </select>
+    </form>
+    <form class="row" method="post" action="/admin/students/<%= selected.id %>/enroll" style="margin:0">
+      <div><label for="ec">Enroll in course</label>
+        <select id="ec" name="courseId"><% courses.forEach(function (c) { %><option value="<%= c.id %>"><%= c.code %> — <%= c.name %></option><% }) %></select></div>
+      <button class="btn" type="submit">Enroll</button>
+    </form>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Course</th><th>Hours</th><th>Score</th></tr></thead>
+    <tbody>
+    <% if (!enrollments.length) { %><tr><td colspan="3">Not enrolled in any course yet.</td></tr><% } %>
+    <% enrollments.forEach(function (e) { %>
+      <tr>
+        <td><%= e.Course.name %></td><td><%= e.Course.hours %></td>
+        <td><form class="inline" method="post" action="/admin/grades/<%= e.id %>">
+          <input type="number" name="score" min="0" max="100" value="<%= e.score === null ? '' : e.score %>" aria-label="Score for <%= e.Course.name %>">
+          <button class="btn sm" type="submit">Save</button>
+        </form></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div></main>
+<%- include('../partials/footer') %>

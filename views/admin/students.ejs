@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<main><div class="wrap">
+  <h2>Manage students</h2>
+  <p class="sub">All enrolled students (<%= students.length %>).</p>
+  <form class="row" method="post" action="/admin/students">
+    <div><label for="nn">Name</label><input id="nn" name="name" required></div>
+    <div><label for="nf">Faculty</label><select id="nf" name="faculty"><% faculties.forEach(function (f) { %><option><%= f %></option><% }) %></select></div>
+    <div><label for="ny">Year</label><select id="ny" name="year"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+    <div><label for="np">Password (6+ characters)</label><input id="np" name="password" type="password" autocomplete="new-password" minlength="6" required></div>
+    <button class="btn" type="submit">Add student</button>
+  </form>
+  <div class="tw"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>Faculty</th><th>Year</th><th>GPA</th><th>Fees remaining</th><th></th></tr></thead>
+    <tbody>
+    <% if (!students.length) { %><tr><td colspan="7">No students yet. Add the first one above.</td></tr><% } %>
+    <% students.forEach(function (s) { %>
+      <tr>
+        <td><%= s.studentNo %></td><td><%= s.name %></td><td><%= s.faculty %></td><td><%= s.year %></td>
+        <td><%= s.gpa.toFixed(2) %></td><td><%= money(s.remaining) %></td>
+        <td><form method="post" action="/admin/students/<%= s.id %>/delete" data-confirm="Delete this student and all their records?"><button class="btn sm" type="submit">Delete</button></form></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div></main>
+<%- include('../partials/footer') %>

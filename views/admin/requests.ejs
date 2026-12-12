@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+<main><div class="wrap">
+  <h2>Student requests</h2>
+  <p class="sub">Review and approve requests.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Student</th><th>Request</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% if (!list.length) { %><tr><td colspan="4">No requests right now.</td></tr><% } %>
+    <% list.forEach(function (r) { %>
+      <tr>
+        <td><%= r.Student.name %></td><td><%= r.type %></td>
+        <td><span class="pill <%= r.status === 'Approved' ? '' : 'w' %>"><%= r.status %></span></td>
+        <td><% if (r.status === 'Pending') { %><form method="post" action="/admin/requests/<%= r.id %>/approve"><button class="btn sm" type="submit">Approve</button></form><% } %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div></main>
+<%- include('../partials/footer') %>
