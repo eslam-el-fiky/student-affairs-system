@@ -17,7 +17,15 @@ const options = { host, port, dialect, logging: false };
 if (dialect === 'mysql' || dialect === 'mariadb') options.define = { charset: 'utf8mb4', collate: 'utf8mb4_unicode_ci' };
 if (dialect === 'mssql') options.dialectOptions = { options: { encrypt: process.env.DB_ENCRYPT === 'true', trustServerCertificate: true } };
 
-const sequelize = new Sequelize(name, user, pass, options);
+const sequelize = process.env.DATABASE_URL
+  ? new Sequelize(process.env.DATABASE_URL, {
+      dialect,
+      logging: false,
+      dialectOptions: dialect === 'postgres'
+        ? { ssl: { require: true, rejectUnauthorized: false } }
+        : undefined
+    })
+  : new Sequelize(name, user, pass, options);
 
 // Creates the database if it does not exist yet (needs a user with CREATE DATABASE permission).
 sequelize.ensureDatabase = async function ensureDatabase() {

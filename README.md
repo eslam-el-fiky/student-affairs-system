@@ -21,7 +21,7 @@ cp .env.example .env      # Windows PowerShell: copy .env.example .env
 npm start                 # http://localhost:3000
 ```
 
-On first start the app creates the `student_affairs` database and its tables, then loads demo data.
+On first local start the app creates the `student_affairs` database and its tables, then loads demo data.
 Reset the data any time with `npm run seed` (this drops and recreates the tables).
 
 Docker option for MySQL:
@@ -49,7 +49,9 @@ docker run -d --name sas-mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 mysql:
 | Student | 20230103 | student789 |
 | Staff   | admin    | admin12345 |
 
-Change or delete these before any real use.
+These accounts are for local development only. Production startup does not create
+these accounts; it requires `ADMIN_USERNAME` and a unique `ADMIN_PASSWORD` of at
+least 12 characters, then creates only that admin account and the course catalog.
 
 ## Project structure
 
@@ -98,3 +100,12 @@ filter every query by `req.student.id`. No student ID is ever read from the URL 
 - Use migrations (`sequelize-cli`) instead of `sync()` for schema changes.
 - The session cookie is `SameSite=Strict`, which blocks cross-site form posts. Add CSRF tokens if you ever relax that.
 - Planned: attendance, PDF transcripts, notifications, audit log, password reset.
+
+## Free deployment
+
+The application can run as a Render Free web service with a free Neon
+PostgreSQL database. Set `DB_DIALECT=postgres`, provide the Neon connection
+string as `DATABASE_URL`, set a unique `JWT_SECRET`, and configure
+`ADMIN_USERNAME` and `ADMIN_PASSWORD` in Render. The app creates its tables,
+the configured admin account, and the course catalog on first startup. Render
+services can sleep when idle; its filesystem is not persistent.

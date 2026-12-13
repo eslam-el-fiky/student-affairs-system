@@ -4,7 +4,7 @@ const express = require('express');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const { sequelize } = require('./models');
-const { seed, isEmpty } = require('./seeders/seed');
+const { seed, seedProduction, isEmpty } = require('./seeders/seed');
 const flash = require('./middleware/flash');
 const { attachUser } = require('./middleware/auth');
 const errors = require('./middleware/errorHandler');
@@ -29,6 +29,10 @@ app.use(cookieParser());
 app.use(flash);
 app.use(attachUser);
 
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
 app.use('/', require('./routes/web'));
 app.use('/student', require('./routes/student'));
 app.use('/admin', require('./routes/admin'));
@@ -40,7 +44,15 @@ const PORT = process.env.PORT || 3000;
 (async () => {
   await sequelize.ensureDatabase();
   await sequelize.sync();
-  if (await isEmpty()) { await seed(); console.log('Demo data created (see README for the demo accounts).'); }
+  if (await isEmpty()) {
+    if (process.env.NODE_ENV === 'production') {
+      await seedProduction();
+      console.log('Production admin account and course catalog created.');
+    } else {
+      await seed();
+      console.log('Demo data created (see README for local demo accounts).');
+    }
+  }
   app.listen(PORT, () => console.log(`Student Affairs System running on http://localhost:${PORT}`));
 })().catch((e) => {
   // Connection failures often arrive as an AggregateError with an empty message, so print every detail.

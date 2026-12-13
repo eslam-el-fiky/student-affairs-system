@@ -4,23 +4,34 @@ const { sequelize, User, Student, Course, Enrollment, Payment, Request } = requi
 
 const isEmpty = async () => (await User.count()) === 0;
 
+const courseDefinitions = [
+  ['CS201', 'Data Structures', 3, 'Sunday', '10:00', 'Hall 3'],
+  ['CS220', 'Databases', 3, 'Monday', '12:00', 'Lab 2'],
+  ['MA210', 'Discrete Mathematics', 2, 'Tuesday', '09:00', 'Hall 1'],
+  ['CS330', 'Computer Networks', 3, 'Wednesday', '11:00', 'Hall 5'],
+  ['MD101', 'Anatomy', 4, 'Sunday', '08:00', 'Amphitheater A'],
+  ['MD102', 'Physiology', 4, 'Thursday', '10:00', 'Amphitheater B'],
+  ['MD115', 'Biochemistry', 3, 'Tuesday', '13:00', 'Lab 4'],
+  ['BU301', 'Advanced Accounting', 3, 'Monday', '09:00', 'Hall 7'],
+  ['BU310', 'Marketing', 3, 'Wednesday', '12:00', 'Hall 2']
+];
+
+async function seedCourses(transaction) {
+  const courses = {};
+  for (const [code, name, hours, day, time, room] of courseDefinitions) {
+    courses[code] = await Course.create(
+      { code, name, hours, day, time, room },
+      transaction ? { transaction } : {}
+    );
+  }
+  return courses;
+}
+
 async function seed() {
   const hash = (p) => bcrypt.hash(p, 10);
   await User.create({ username: 'admin', passwordHash: await hash('admin12345'), role: 'admin' });
 
-  const defs = [
-    ['CS201', 'Data Structures', 3, 'Sunday', '10:00', 'Hall 3'],
-    ['CS220', 'Databases', 3, 'Monday', '12:00', 'Lab 2'],
-    ['MA210', 'Discrete Mathematics', 2, 'Tuesday', '09:00', 'Hall 1'],
-    ['CS330', 'Computer Networks', 3, 'Wednesday', '11:00', 'Hall 5'],
-    ['MD101', 'Anatomy', 4, 'Sunday', '08:00', 'Amphitheater A'],
-    ['MD102', 'Physiology', 4, 'Thursday', '10:00', 'Amphitheater B'],
-    ['MD115', 'Biochemistry', 3, 'Tuesday', '13:00', 'Lab 4'],
-    ['BU301', 'Advanced Accounting', 3, 'Monday', '09:00', 'Hall 7'],
-    ['BU310', 'Marketing', 3, 'Wednesday', '12:00', 'Hall 2']
-  ];
-  const C = {};
-  for (const [code, name, hours, day, time, room] of defs) C[code] = await Course.create({ code, name, hours, day, time, room });
+  const C = await seedCourses();
 
   const students = [
     { no: '20230101', pw: 'student123', name: 'Ahmed Mahmoud', faculty: 'Engineering', year: 3, fee: 12000, paid: 8000,
@@ -39,11 +50,30 @@ async function seed() {
   }
 }
 
-module.exports = { seed, isEmpty };
+async function seedProduction() {
+  const username = process.env.ADMIN_USERNAME;
+  const password = process.env.ADMIN_PASSWORD;
+  if (!username || !password || password.length < 12) {
+    throw new Error('Production setup requires ADMIN_USERNAME and an ADMIN_PASSWORD of at least 12 characters.');
+  }
+  await sequelize.transaction(async (transaction) => {
+    await User.create({
+      username,
+      passwordHash: await bcrypt.hash(password, 10),
+      role: 'admin'
+    }, { transaction });
+    await seedCourses(transaction);
+  });
+}
+
+module.exports = { seed, seedProduction, isEmpty };
 
 // `npm run seed` resets the database and loads the demo data.
 if (require.main === module) {
   (async () => {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('The demo seed is disabled in production.');
+    }
     await sequelize.ensureDatabase();
     await sequelize.sync({ force: true });
     await seed();
