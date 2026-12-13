@@ -41,7 +41,8 @@ app.use(errors.notFound);
 app.use(errors.handler);
 
 const PORT = process.env.PORT || 3000;
-(async () => {
+
+async function initialize() {
   await sequelize.ensureDatabase();
   await sequelize.sync();
   if (await isEmpty()) {
@@ -53,8 +54,15 @@ const PORT = process.env.PORT || 3000;
       console.log('Demo data created (see README for local demo accounts).');
     }
   }
+}
+
+async function start() {
+  await initialize();
   app.listen(PORT, () => console.log(`Student Affairs System running on http://localhost:${PORT}`));
-})().catch((e) => {
+}
+
+if (require.main === module) {
+  start().catch((e) => {
   // Connection failures often arrive as an AggregateError with an empty message, so print every detail.
   const parts = [e.message, e.code, e.original && e.original.code, ...((e.errors || []).map((x) => x.code || x.message))].filter(Boolean);
   console.error('Startup failed:', parts.length ? [...new Set(parts)].join(' | ') : e);
@@ -62,4 +70,7 @@ const PORT = process.env.PORT || 3000;
     console.error('\nCannot connect to the SQL server. Check that MySQL is running and that DB_HOST, DB_PORT, DB_USER and DB_PASS in .env are correct.');
   }
   process.exit(1);
-});
+  });
+}
+
+module.exports = { app, initialize, start };

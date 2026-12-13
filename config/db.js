@@ -1,6 +1,6 @@
 const { Sequelize } = require('sequelize');
 
-const SUPPORTED = ['mysql', 'mariadb', 'mssql', 'postgres'];
+const SUPPORTED = ['mysql', 'mariadb', 'mssql', 'postgres', 'sqlite'];
 const dialect = process.env.DB_DIALECT || 'mysql';
 if (!SUPPORTED.includes(dialect)) {
   throw new Error(`DB_DIALECT "${dialect}" is not supported. Use one of: ${SUPPORTED.join(', ')}.`);
@@ -17,7 +17,13 @@ const options = { host, port, dialect, logging: false };
 if (dialect === 'mysql' || dialect === 'mariadb') options.define = { charset: 'utf8mb4', collate: 'utf8mb4_unicode_ci' };
 if (dialect === 'mssql') options.dialectOptions = { options: { encrypt: process.env.DB_ENCRYPT === 'true', trustServerCertificate: true } };
 
-const sequelize = process.env.DATABASE_URL
+const sequelize = dialect === 'sqlite'
+  ? new Sequelize({
+      dialect: 'sqlite',
+      storage: process.env.DB_STORAGE || '/tmp/student-affairs.sqlite',
+      logging: false
+    })
+  : process.env.DATABASE_URL
   ? new Sequelize(process.env.DATABASE_URL, {
       dialect,
       logging: false,
